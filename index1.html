@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Country Explorer - Find Your Dream Destination</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .country-selector {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .selector-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .selector-header h2 {
+            color: #4a5568;
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .country-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .country-card {
+            background: linear-gradient(145deg, #f8f9fa, #e9ecef);
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+            text-align: center;
+        }
+
+        .country-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .country-card.selected {
+            border-color: #667eea;
+            background: linear-gradient(145deg, #667eea, #764ba2);
+            color: white;
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .country-flag {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .country-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .country-details {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .country-details.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .details-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .details-flag {
+            font-size: 4rem;
+        }
+
+        .details-title h2 {
+            font-size: 2.5rem;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+
+        .details-subtitle {
+            color: #718096;
+            font-size: 1.1rem;
+        }
+
+        .details-image {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .details-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 30px;
+        }
+
+        .description {
+            line-height: 1.7;
+            color: #4a5568;
+            font-size: 1.1rem;
+        }
+
+        .highlights {
+            background: linear-gradient(135deg, #f7fafc, #edf2f7);
+            border-radius: 15px;
+            padding: 25px;
+        }
+
+        .highlights h3 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+
+        .highlight-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .highlight-icon {
+            font-size: 1.5rem;
+            margin-right: 15px;
+            width: 30px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 10px; }
+            .header h1 { font-size: 2rem; }
+            .details-content { grid-template-columns: 1fr; gap: 20px; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+            .country-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌍 Country Explorer</h1>
+            <p>Discover your perfect destination to call home</p>
+        </div>
+
+        <div class="country-selector">
+            <div class="selector-header">
+                <h2>Choose Your Dream Country</h2>
+                <p>Click on any country below to explore what it has to offer</p>
+            </div>
+            
+            <div class="country-grid">
+                <div class="country-card" data-country="canada">
+                    <div class="country-flag">🇨🇦</div>
+                    <div class="country-name">Canada</div>
+                </div>
+                <div class="country-card" data-country="japan">
+                    <div class="country-flag">🇯🇵</div>
+                    <div class="country-name">Japan</div>
+                </div>
+                <div class="country-card" data-country="australia">
+                    <div class="country-flag">🇦🇺</div>
+                    <div class="country-name">Australia</div>
+                </div>
+                <div class="country-card" data-country="germany">
+                    <div class="country-flag">🇩🇪</div>
+                    <div class="country-name">Germany</div>
+                </div>
+                <div class="country-card" data-country="newzealand">
+                    <div class="country-flag">🇳🇿</div>
+                    <div class="country-name">New Zealand</div>
+                </div>
+                <div class="country-card" data-country="singapore">
+                    <div class="country-flag">🇸🇬</div>
+                    <div class="country-name">Singapore</div>
+                </div>
+                <div class="country-card" data-country="switzerland">
+                    <div class="country-flag">🇨🇭</div>
+                    <div class="country-name">Switzerland</div>
+                </div>
+                <div class="country-card" data-country="netherlands">
+                    <div class="country-flag">🇳🇱</div>
+                    <div class="country-name">Netherlands</div>
+                </div>
+                <div class="country-card" data-country="sweden">
+                    <div class="country-flag">🇸🇪</div>
+                    <div class="country-name">Sweden</div>
+                </div>
+                <div class="country-card" data-country="norway">
+                    <div class="country-flag">🇳🇴</div>
+                    <div class="country-name">Norway</div>
+                </div>
+                <div class="country-card" data-country="denmark">
+                    <div class="country-flag">🇩🇰</div>
+                    <div class="country-name">Denmark</div>
+                </div>
+                <div class="country-card" data-country="france">
+                    <div class="country-flag">🇫🇷</div>
+                    <div class="country-name">France</div>
+                </div>
+                <div class="country-card" data-country="uk">
+                    <div class="country-flag">🇬🇧</div>
+                    <div class="country-name">United Kingdom</div>
+                </div>
+                <div class="country-card" data-country="italy">
+                    <div class="country-flag">🇮🇹</div>
+                    <div class="country-name">Italy</div>
+                </div>
+                <div class="country-card" data-country="spain">
+                    <div class="country-flag">🇪🇸</div>
+                    <div class="country-name">Spain</div>
+                </div>
+                <div class="country-card" data-country="portugal">
+                    <div class="country-flag">🇵🇹</div>
+                    <div class="country-name">Portugal</div>
+                </div>
+                <div class="country-card" data-country="south-korea">
+                    <div class="country-flag">🇰🇷</div>
+                    <div class="country-name">South Korea</div>
+                </div>
+                <div class="country-card" data-country="usa">
+                    <div class="country-flag">🇺🇸</div>
+                    <div class="country-name">United States</div>
+                </div>
+                <div class="country-card" data-country="finland">
+                    <div class="country-flag">🇫🇮</div>
+                    <div class="country-name">Finland</div>
+                </div>
+                <div class="country-card" data-country="austria">
+                    <div class="country-flag">🇦🇹</div>
+                    <div class="country-name">Austria</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="country-details" class="country-details">
+            <div class="details-header">
+                <div class="details-flag" id="details-flag">🌍</div>
+                <div class="details-title">
+                    <h2 id="details-name">Select a Country</h2>
+                    <p class="details-subtitle" id="details-subtitle">Choose a country above to see detailed information</p>
+                </div>
+            </div>
+            <img id="details-image" class="details-image" src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&h=400&fit=crop" alt="World map">
+            <div class="details-content">
+                <div class="description" id="details-description">
+                    Select any country from the options above to discover what makes it special, including quality of life, culture, opportunities, and what you can expect when living there.
+                </div>
+                <div class="highlights">
+                    <h3>Key Highlights</h3>
+                    <div id="highlights-list">
+                        <div class="highlight-item">
+                            <span class="highlight-icon">✨</span>
+                            <span>Choose a country to see its highlights</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="stats-grid" id="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value">?</div>
+                    <div class="stat-label">Population</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">?</div>
+                    <div class="stat-label">Language</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">?</div>
+                    <div class="stat-label">Currency</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">?</div>
+                    <div class="stat-label">Capital</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const countryData = {
+            canada: {
+                flag: "🇨🇦",
+                name: "Canada",
+                subtitle: "The Great White North",
+                image: "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=800&h=400&fit=crop",
+                description: "Canada offers an exceptional quality of life with its universal healthcare system, multicultural society, and stunning natural landscapes. Known for its friendly people and peaceful environment, Canada provides excellent education, job opportunities in tech and natural resources, and four distinct seasons. The country welcomes immigrants through various programs and offers a path to citizenship for those seeking a new home.",
+                highlights: [
+                    { icon: "🏥", text: "Universal Healthcare System" },
+                    { icon: "🎓", text: "World-class Education" },
+                    { icon: "🏔️", text: "Breathtaking Natural Beauty" },
+                    { icon: "🤝", text: "Multicultural Society" },
+                    { icon: "💼", text: "Strong Job Market" }
+                ],
+                stats: {
+                    population: "38.2M",
+                    language: "English/French",
+                    currency: "CAD",
+                    capital: "Ottawa"
+                }
+            },
+            japan: {
+                flag: "🇯🇵",
+                name: "Japan",
+                subtitle: "Land of the Rising Sun",
+                image: "https://images.unsplash.com/photo-1545569341-9eb8b30979d9?w=800&h=400&fit=crop",
+                description: "Japan seamlessly blends ancient traditions with cutting-edge technology. Known for its exceptional safety, efficient public transportation, and unique culture, Japan offers a high standard of living. The country provides excellent healthcare, a strong work ethic culture, and incredible food scene. From bustling Tokyo to serene Kyoto temples, Japan offers diverse experiences while maintaining its distinctive cultural identity.",
+                highlights: [
+                    { icon: "🚄", text: "Efficient Public Transportation" },
+                    { icon: "🛡️", text: "Extremely Safe Environment" },
+                    { icon: "🏮", text: "Rich Cultural Heritage" },
+                    { icon: "🤖", text: "Technological Innovation" },
+                    { icon: "🍜", text: "World-renowned Cuisine" }
+                ],
+                stats: {
+                    population: "125.8M",
+                    language: "Japanese",
+                    currency: "JPY",
+                    capital: "Tokyo"
+                }
+            },
+            australia: {
+                flag: "🇦🇺",
+                name: "Australia",
+                subtitle: "The Land Down Under",
+                image: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&h=400&fit=crop",
+                description: "Australia offers a laid-back lifestyle with year-round sunshine, world-class beaches, and unique wildlife. The country boasts a strong economy, excellent healthcare system, and high wages. With its relaxed culture, outdoor lifestyle, and welcoming attitude toward immigrants, Australia provides numerous opportunities for those seeking adventure and career growth in mining, tourism, and technology sectors.",
+                highlights: [
+                    { icon: "🏖️", text: "Beautiful Beaches & Climate" },
+                    { icon: "🦘", text: "Unique Wildlife" },
+                    { icon: "💰", text: "High Wages & Living Standards" },
+                    { icon: "🏄", text: "Outdoor Lifestyle" },
+                    { icon: "⛏️", text: "Strong Mining Industry" }
+                ],
+                stats: {
+                    population: "25.7M",
+                    language: "English",
+                    currency: "AUD",
+                    capital: "Canberra"
+                }
+            },
+            germany: {
+                flag: "🇩🇪",
+                name: "Germany",
+                subtitle: "Heart of Europe",
+                image: "https://images.unsplash.com/photo-1467269204594-9661b134dd2b?w=800&h=400&fit=crop",
+                description: "Germany is Europe's economic powerhouse, offering excellent job opportunities, free education, and comprehensive social benefits. Known for its precision engineering, automotive industry, and rich cultural heritage, Germany provides a high quality of life with efficient public services. The central European location makes it perfect for exploring the continent, while its strong economy offers stability and career advancement.",
+                highlights: [
+                    { icon: "🏭", text: "Strong Industrial Economy" },
+                    { icon: "🎓", text: "Free Higher Education" },
+                    { icon: "🚇", text: "Excellent Infrastructure" },
+                    { icon: "🍺", text: "Rich Cultural Traditions" },
+                    { icon: "🇪🇺", text: "Gateway to Europe" }
+                ],
+                stats: {
+                    population: "83.2M",
+                    language: "German",
+                    currency: "EUR",
+                    capital: "Berlin"
+                }
+            },
+            newzealand: {
+                flag: "🇳🇿",
+                name: "New Zealand",
+                subtitle: "Aotearoa - Land of the Long White Cloud",
+                image: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=800&h=400&fit=crop",
+                description: "New Zealand offers pristine natural beauty with a perfect work-life balance. Known for its friendly locals, adventure sports, and progressive policies, it's an ideal destination for those seeking a peaceful lifestyle surrounded by stunning landscapes. The country offers excellent healthcare, education, and a growing tech industry, making it perfect for families and adventure seekers alike.",
+                highlights: [
+                    { icon: "🏔️", text: "Spectacular Natural Scenery" },
+                    { icon: "🪂", text: "Adventure Sports Capital" },
+                    { icon: "⚖️", text: "Progressive Social Policies" },
+                    { icon: "🐑", text: "Clean, Green Environment" },
+                    { icon: "🎬", text: "Growing Film Industry" }
+                ],
+                stats: {
+                    population: "5.1M",
+                    language: "English",
+                    currency: "NZD",
+                    capital: "Wellington"
+                }
+            },
+            singapore: {
+                flag: "🇸🇬",
+                name: "Singapore",
+                subtitle: "The Lion City",
+                image: "https://images.unsplash.com/photo-1525625293386-3f8f99389edd?w=800&h=400&fit=crop",
+                description: "Singapore is a modern city-state that serves as Asia's business hub. Known for its efficiency, safety, and multicultural harmony, Singapore offers excellent career opportunities in finance, technology, and trade. The tropical climate, world-class infrastructure, and strategic location make it an attractive destination for professionals seeking international experience in a stable, prosperous environment.",
+                highlights: [
+                    { icon: "🏙️", text: "Modern City-State" },
+                    { icon: "💼", text: "Business & Financial Hub" },
+                    { icon: "🍲", text: "Amazing Food Scene" },
+                    { icon: "🛡️", text: "Very Safe & Clean" },
+                    { icon: "🌏", text: "Gateway to Asia" }
+                ],
+                stats: {
+                    population: "5.9M",
+                    language: "English/Mandarin/Malay/Tamil",
+                    currency: "SGD",
+                    capital: "Singapore"
+                }
+            },
+            switzerland: {
+                flag: "🇨🇭",
+                name: "Switzerland",
+                subtitle: "The Alpine Paradise",
+                image: "https://images.unsplash.com/photo-1527668752968-14dc92a2d17c?w=800&h=400&fit=crop",
+                description: "Switzerland combines stunning Alpine scenery with one of the world's highest living standards. Famous for its precision, quality, and neutrality, Switzerland offers excellent salaries, world-class healthcare, and efficient public services. The multilingual environment and central European location provide great opportunities for international careers in banking, pharmaceuticals, and luxury goods.",
+                highlights: [
+                    { icon: "💰", text: "High Salaries & Living Standards" },
+                    { icon: "🏔️", text: "Breathtaking Alpine Scenery" },
+                    { icon: "🏦", text: "Global Banking Center" },
+                    { icon: "🚂", text: "Excellent Public Transport" },
+                    { icon: "🗣️", text: "Multilingual Environment" }
+                ],
+                stats: {
+                    population: "8.7M",
+                    language: "German/French/Italian",
+                    currency: "CHF",
+                    capital: "Bern"
+                }
+            },
+            netherlands: {
+                flag: "🇳🇱",
+                name: "Netherlands",
+                subtitle: "The Land of Canals and Tulips",
+                image: "https://images.unsplash.com/photo-1534351590666-13e3e96b5017?w=800&h=400&fit=crop",
+                description: "The Netherlands offers a perfect blend of progressive values, high quality of life, and rich cultural heritage. Known for its flat landscape, extensive cycling culture, and liberal policies, the country provides excellent work-life balance. With strong English proficiency, innovative industries, and a welcoming attitude toward internationals, it's ideal for those seeking European lifestyle with global opportunities.",
+                highlights: [
+                    { icon: "🚴", text: "Cycling Culture" },
+                    { icon: "🌷", text: "Beautiful Tulip Fields" },
+                    { icon: "🗣️", text: "High English Proficiency" },
+                    { icon: "💡", text: "Innovation & Technology" },
+                    { icon: "⚖️", text: "Progressive Social Values" }
+                ],
+                stats: {
+                    population: "17.4M",
+                    language: "Dutch",
+                    currency: "EUR",
+                    capital: "Amsterdam"
+                }
+            },
+            sweden: {
+                flag: "🇸🇪",
+                name: "Sweden",
+                subtitle: "The Land of Midnight Sun",
+                image: "https://images.unsplash.com/photo-1609969104450-5ee4db3a99f5?w=800&h=400&fit=crop",
+                description: "Sweden combines stunning natural beauty with progressive social policies and innovative technology. Known for its work-life balance, extensive parental leave, and commitment to sustainability, Sweden offers an exceptional quality of life. The country leads in tech innovation, green energy, and social welfare, making it ideal for families and professionals seeking a forward-thinking society.",
+                highlights: [
+                    { icon: "🌲", text: "Pristine Natural Environment" },
+                    { icon: "👶", text: "Generous Parental Leave" },
+                    { icon: "💻", text: "Tech Innovation Hub" },
+                    { icon: "♻️", text: "Sustainability Leader" },
+                    { icon: "⚖️", text: "Gender Equality Champion" }
+                ],
+                stats: {
+                    population: "10.4M",
+                    language: "Swedish",
+                    currency: "SEK",
+                    capital: "Stockholm"
+                }
+            },
+            norway: {
+                flag: "🇳🇴",
+                name: "Norway",
+                subtitle: "The Land of Fjords",
+                image: "https://images.unsplash.com/photo-1601439678777-b2b3c56fa627?w=800&h=400&fit=crop",
+                description: "Norway offers breathtaking natural beauty with some of the world's highest living standards, funded by its oil wealth. Known for spectacular fjords, northern lights, and midnight sun, Norway provides free education, excellent healthcare, and strong social safety nets. The country emphasizes outdoor activities and environmental conservation, perfect for nature lovers seeking prosperity and adventure.",
+                highlights: [
+                    { icon: "🏔️", text: "Spectacular Fjords & Mountains" },
+                    { icon: "💰", text: "Highest Living Standards" },
+                    { icon: "🌌", text: "Northern Lights & Midnight Sun" },
+                    { icon: "🎿", text: "Winter Sports Paradise" },
+                    { icon: "🛡️", text: "Strong Social Safety Net" }
+                ],
+                stats: {
+                    population: "5.4M",
+                    language: "Norwegian",
+                    currency: "NOK",
+                    capital: "Oslo"
+                }
+            },
+            denmark: {
+                flag: "🇩🇰",
+                name: "Denmark",
+                subtitle: "The Happiest Country",
+                image: "https://images.unsplash.com/photo-1513622470522-26c3c8a854bc?w=800&h=400&fit=crop",
+                description: "Denmark consistently ranks as one of the world's happiest countries, known for its concept of 'hygge' (cozy contentment) and excellent work-life balance. The country offers free healthcare and education, strong social support, and a thriving economy. With its bike-friendly cities, rich history, and progressive values, Denmark provides a peaceful, fulfilling lifestyle for residents.",
+                highlights: [
+                    { icon: "😊", text: "World's Happiest People" },
+                    { icon: "🕯️", text: "Hygge Lifestyle Culture" },
+                    { icon: "🚴", text: "Bike-friendly Cities" },
+                    { icon: "🍃", text: "Green Energy Pioneer" },
+                    { icon: "👑", text: "Rich Royal History" }
+                ],
+                stats: {
+                    population: "5.8M",
+                    language: "Danish",
+                    currency: "DKK",
+                    capital: "Copenhagen"
+                }
+            },
+            france: {
+                flag: "🇫🇷",
+                name: "France",
+                subtitle: "The Hexagon",
+                image: "https://images.unsplash.com/photo-1431274172761-fca41d930114?w=800&h=400&fit=crop",
+                description: "France offers an unparalleled lifestyle combining world-renowned cuisine, rich cultural heritage, and excellent social benefits. Known for its art, fashion, and joie de vivre philosophy, France provides excellent healthcare, generous vacation time, and strong worker protections. From Paris sophistication to Mediterranean coastlines, France offers diverse experiences and a celebrated quality of life.",
+                highlights: [
+                    { icon: "🥖", text: "World-famous Cuisine" },
+                    { icon: "🎨", text: "Rich Art & Culture" },
+                    { icon: "🏖️", text: "Diverse Landscapes" },
+                    { icon: "💼", text: "Strong Worker Rights" },
+                    { icon: "🍷", text: "Wine & Culinary Traditions" }
+                ],
+                stats: {
+                    population: "67.4M",
+                    language: "French",
+                    currency: "EUR",
+                    capital: "Paris"
+                }
+            },
+            uk: {
+                flag: "🇬🇧",
+                name: "United Kingdom",
+                subtitle: "The British Isles",
+                image: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=800&h=400&fit=crop",
+                description: "The UK combines rich history with modern innovation, offering excellent universities, a strong financial sector, and cultural diversity. Known for its democratic traditions, the NHS healthcare system, and English language advantage, the UK provides global opportunities in finance, technology, and creative industries. From London's cosmopolitan energy to Scotland's highlands, the UK offers varied experiences.",
+                highlights: [
+                    { icon: "🏛️", text: "Rich Historical Heritage" },
+                    { icon: "🎓", text: "World-class Universities" },
+                    { icon: "💷", text: "Global Financial Center" },
+                    { icon: "🏥", text: "National Health Service" },
+                    { icon: "🎭", text: "Vibrant Arts Scene" }
+                ],
+                stats: {
+                    population: "67.0M",
+                    language: "English",
+                    currency: "GBP",
+                    capital: "London"
+                }
+            },
+            italy: {
+                flag: "🇮🇹",
+                name: "Italy",
+                subtitle: "The Boot",
+                image: "https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?w=800&h=400&fit=crop",
+                description: "Italy offers la dolce vita (the sweet life) with its incredible cuisine, artistic treasures, and relaxed Mediterranean lifestyle. Known for its fashion, design, and family-centered culture, Italy provides beautiful coastlines, historic cities, and world-class art. The country emphasizes quality of life over pure productivity, making it perfect for those who value culture, food, and enjoying life's pleasures.",
+                highlights: [
+                    { icon: "🍝", text: "Incredible Cuisine" },
+                    { icon: "🎨", text: "Renaissance Art & Architecture" },
+                    { icon: "👗", text: "Fashion & Design Capital" },
+                    { icon: "🏖️", text: "Beautiful Coastlines" },
+                    { icon: "👨‍👩‍👧‍👦", text: "Family-centered Culture" }
+                ],
+                stats: {
+                    population: "59.1M",
+                    language: "Italian",
+                    currency: "EUR",
+                    capital: "Rome"
+                }
+            },
+            spain: {
+                flag: "🇪🇸",
+                name: "Spain",
+                subtitle: "The Iberian Peninsula",
+                image: "https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=800&h=400&fit=crop",
+                description: "Spain offers a vibrant lifestyle with year-round sunshine, rich cultural traditions, and a relaxed pace of life. Known for its festivals, flamenco, and siesta culture, Spain provides affordable living costs, excellent healthcare, and diverse landscapes from beaches to mountains. The country's emphasis on family, food, and celebration makes it ideal for those seeking a warm, welcoming Mediterranean lifestyle.",
+                highlights: [
+                    { icon: "☀️", text: "Year-round Sunshine" },
+                    { icon: "🏖️", text: "Beautiful Beaches" },
+                    { icon: "💃", text: "Rich Cultural Festivals" },
+                    { icon: "💰", text: "Affordable Living Costs" },
+                    { icon: "🥘", text: "Delicious Mediterranean Cuisine" }
+                ],
+                stats: {
+                    population: "47.4M",
+                    language: "Spanish",
+                    currency: "EUR",
+                    capital: "Madrid"
+                }
+            },
+            portugal: {
+                flag: "🇵🇹",
+                name: "Portugal",
+                subtitle: "The Western Edge of Europe",
+                image: "https://images.unsplash.com/photo-1555881400-74d7acaacd8b?w=800&h=400&fit=crop",
+                description: "Portugal offers excellent value for money with its golden beaches, historic cities, and welcoming people. Known for its safety, mild climate, and growing expat community, Portugal provides affordable living, excellent healthcare, and the Golden Visa program for investors. The country combines traditional charm with modern amenities, making it increasingly popular among digital nomads and retirees.",
+                highlights: [
+                    { icon: "🏖️", text: "Golden Atlantic Beaches" },
+                    { icon: "💰", text: "Excellent Value for Money" },
+                    { icon: "🛡️", text: "Very Safe Country" },
+                    { icon: "🌤️", text: "Mild Year-round Climate" },
+                    { icon: "🏛️", text: "Rich Maritime History" }
+                ],
+                stats: {
+                    population: "10.3M",
+                    language: "Portuguese",
+                    currency: "EUR",
+                    capital: "Lisbon"
+                }
+            },
+            "south-korea": {
+                flag: "🇰🇷",
+                name: "South Korea",
+                subtitle: "The Land of Morning Calm",
+                image: "https://images.unsplash.com/photo-1540785917730-0bf8e3945a80?w=800&h=400&fit=crop",
+                description: "South Korea combines ancient traditions with ultra-modern technology, offering dynamic city life and rich cultural heritage. Known for K-pop, Korean BBQ, and technological innovation, Korea provides excellent internet infrastructure, efficient public transport, and a strong education system. The country offers unique experiences from Seoul's bustling streets to peaceful temples and mountain hiking.",
+                highlights: [
+                    { icon: "📱", text: "World's Fastest Internet" },
+                    { icon: "🎵", text: "K-pop & Korean Wave Culture" },
+                    { icon: "🥢", text: "Incredible Korean Cuisine" },
+                    { icon: "🏫", text: "Strong Education System" },
+                    { icon: "🏔️", text: "Beautiful Mountains & Temples" }
+                ],
+                stats: {
+                    population: "51.7M",
+                    language: "Korean",
+                    currency: "KRW",
+                    capital: "Seoul"
+                }
+            },
+            usa: {
+                flag: "🇺🇸",
+                name: "United States",
+                subtitle: "The Land of Opportunity",
+                image: "https://images.unsplash.com/photo-1485738422979-f5c462d49f74?w=800&h=400&fit=crop",
+                description: "The United States offers vast opportunities across diverse landscapes and cultures, from bustling cities to natural wonders. Known for entrepreneurship, innovation, and the American Dream, the US provides high earning potential, diverse career opportunities, and cultural diversity. With everything from Silicon Valley tech to Hollywood entertainment, the US offers endless possibilities for ambitious individuals.",
+                highlights: [
+                    { icon: "💼", text: "Entrepreneurship Culture" },
+                    { icon: "💰", text: "High Earning Potential" },
+                    { icon: "🏞️", text: "Diverse Landscapes" },
+                    { icon: "🎬", text: "Entertainment Capital" },
+                    { icon: "🚀", text: "Innovation & Technology Hub" }
+                ],
+                stats: {
+                    population: "331.9M",
+                    language: "English",
+                    currency: "USD",
+                    capital: "Washington D.C."
+                }
+            },
+            finland: {
+                flag: "🇫🇮",
+                name: "Finland",
+                subtitle: "The Land of a Thousand Lakes",
+                image: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=800&h=400&fit=crop",
+                description: "Finland offers pristine natural beauty with one of the world's best education systems and highest happiness levels. Known for saunas, northern lights, and innovative design, Finland provides excellent work-life balance, minimal corruption, and strong social support. The country emphasizes equality, environmental protection, and quality over quantity, making it perfect for those seeking a peaceful, progressive lifestyle.",
+                highlights: [
+                    { icon: "🎓", text: "World's Best Education System" },
+                    { icon: "🧖‍♀️", text: "Northern Lights & Midnight Sun" },
+                    { icon: "🧴", text: "Sauna Culture" },
+                    { icon: "🌲", text: "Pristine Nature & Clean Air" },
+                    { icon: "📱", text: "Nokia & Tech Innovation" }
+                ],
+                stats: {
+                    population: "5.5M",
+                    language: "Finnish",
+                    currency: "EUR",
+                    capital: "Helsinki"
+                }
+            },
+            austria: {
+                flag: "🇦🇹",
+                name: "Austria",
+                subtitle: "The Heart of Classical Music",
+                image: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=800&h=400&fit=crop",
+                description: "Austria combines Alpine beauty with classical elegance, offering a high standard of living in the heart of Europe. Known for Mozart, stunning architecture, and world-class skiing, Austria provides excellent healthcare, education, and cultural offerings. The country balances tradition with modernity, offering both vibrant cities like Vienna and peaceful mountain retreats in the Alps.",
+                highlights: [
+                    { icon: "🎼", text: "Classical Music Heritage" },
+                    { icon: "⛷️", text: "World-class Alpine Skiing" },
+                    { icon: "🏰", text: "Beautiful Architecture" },
+                    { icon: "☕", text: "Famous Coffee House Culture" },
+                    { icon: "🏔️", text: "Stunning Alpine Scenery" }
+                ],
+                stats: {
+                    population: "9.0M",
+                    language: "German",
+                    currency: "EUR",
+                    capital: "Vienna"
+                }
+            }
+        };
+
+        function showCountryDetails(countryKey) {
+            const country = countryData[countryKey];
+            const detailsDiv = document.getElementById('country-details');
+            
+            // Update basic info
+            document.getElementById('details-flag').textContent = country.flag;
+            document.getElementById('details-name').textContent = country.name;
+            document.getElementById('details-subtitle').textContent = country.subtitle;
+            document.getElementById('details-image').src = country.image;
+            document.getElementById('details-description').textContent = country.description;
+            
+            // Update highlights
+            const highlightsList = document.getElementById('highlights-list');
+            highlightsList.innerHTML = country.highlights.map(highlight => 
+                `<div class="highlight-item">
+                    <span class="highlight-icon">${highlight.icon}</span>
+                    <span>${highlight.text}</span>
+                </div>`
+            ).join('');
+            
+            // Update stats
+            const statsGrid = document.getElementById('stats-grid');
+            statsGrid.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-value">${country.stats.population}</div>
+                    <div class="stat-label">Population</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${country.stats.language}</div>
+                    <div class="stat-label">Language</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${country.stats.currency}</div>
+                    <div class="stat-label">Currency</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${country.stats.capital}</div>
+                    <div class="stat-label">Capital</div>
+                </div>
+            `;
+            
+            // Show details with animation
+            detailsDiv.classList.add('active');
+            detailsDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Add click event listeners to country cards
+        document.addEventListener('DOMContentLoaded', function() {
+            const countryCards = document.querySelectorAll('.country-card');
+            
+            countryCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    // Remove selected class from all cards
+                    countryCards.forEach(c => c.classList.remove('selected'));
+                    
+                    // Add selected class to clicked card
+                    this.classList.add('selected');
+                    
+                    // Show country details
+                    const countryKey = this.getAttribute('data-country');
+                    showCountryDetails(countryKey);
+                });
+            });
+
+            // Show Canada by default
+            document.querySelector('[data-country="canada"]').click();
+        });
+    </script>
+</body>
+</html>
